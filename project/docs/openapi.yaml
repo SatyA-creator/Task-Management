@@ -1,0 +1,865 @@
+openapi: 3.0.3
+info:
+  title: TaskFlow API
+  description: |
+    **TaskFlow** is a comprehensive task management and team collaboration platform built with Next.js, TypeScript, and PostgreSQL. 
+    
+    This API provides endpoints for:
+    - User authentication and profile management
+    - Task creation, management, and assignment
+    - Real-time commenting and collaboration
+    - Dashboard analytics and activity tracking
+    - User management and role-based access control
+    
+    ## Authentication
+    This API uses JWT (JSON Web Token) authentication. Include the token in the `Authorization` header:
+    ```
+    Authorization: Bearer <your-jwt-token>
+    ```
+    
+    ## Rate Limiting
+    API requests are rate-limited to prevent abuse. Current limits:
+    - 100 requests per minute per IP address
+    - 1000 requests per hour per authenticated user
+    
+    ## Error Handling
+    The API returns standard HTTP status codes and error responses in JSON format:
+    ```json
+    {
+      "error": "Error message describing what went wrong"
+    }
+    ```
+  version: 1.0.0
+  contact:
+    name: TaskFlow API Support
+    email: support@taskflow.dev
+    url: https://taskflow.dev/support
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:3000/api
+    description: Development server
+  - url: https://taskflow.vercel.app/api
+    description: Production server
+
+security:
+  - BearerAuth: []
+
+paths:
+  /auth/register:
+    post:
+      tags:
+        - Authentication
+      summary: Register a new user
+      description: Create a new user account with email, password, and optional role assignment.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            examples:
+              member:
+                summary: Register as Member
+                value:
+                  name: "John Doe"
+                  email: "john.doe@example.com"
+                  password: "SecurePass123!"
+                  role: "MEMBER"
+              admin:
+                summary: Register as Admin
+                value:
+                  name: "Admin User"
+                  email: "admin@example.com"
+                  password: "AdminPass123!"
+                  role: "ADMIN"
+      responses:
+        '201':
+          description: User registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+              examples:
+                success:
+                  summary: Successful registration
+                  value:
+                    message: "User created successfully"
+                    token: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                    user:
+                      id: "cm3abc123def456"
+                      name: "John Doe"
+                      email: "john.doe@example.com"
+                      role: "MEMBER"
+                      createdAt: "2024-01-15T10:30:00.000Z"
+                      updatedAt: "2024-01-15T10:30:00.000Z"
+        '400':
+          description: Bad request - validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                validation_error:
+                  summary: Validation error
+                  value:
+                    error: "Email and password are required"
+        '409':
+          description: Conflict - user already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                user_exists:
+                  summary: User already exists
+                  value:
+                    error: "User with this email already exists"
+
+  /auth/login:
+    post:
+      tags:
+        - Authentication
+      summary: Login user
+      description: Authenticate user with email and password to receive JWT token.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            examples:
+              standard_login:
+                summary: Standard login
+                value:
+                  email: "john.doe@example.com"
+                  password: "SecurePass123!"
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '401':
+          description: Unauthorized - invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_credentials:
+                  summary: Invalid credentials
+                  value:
+                    error: "Invalid credentials"
+
+  /auth/me:
+    get:
+      tags:
+        - Authentication
+      summary: Get current user
+      description: Retrieve information about the currently authenticated user.
+      responses:
+        '200':
+          description: Current user information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401':
+          description: Unauthorized - invalid or missing token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /tasks:
+    get:
+      tags:
+        - Tasks
+      summary: Get all tasks
+      description: Retrieve all tasks with optional filtering by status, priority, assignee, and search.
+      parameters:
+        - name: status
+          in: query
+          description: Filter by task status
+          schema:
+            type: string
+            enum: [TODO, IN_PROGRESS, DONE, all]
+            default: all
+        - name: priority
+          in: query
+          description: Filter by task priority
+          schema:
+            type: string
+            enum: [LOW, MEDIUM, HIGH, all]
+            default: all
+        - name: assignedTo
+          in: query
+          description: Filter by assigned user ID
+          schema:
+            type: string
+        - name: search
+          in: query
+          description: Search in task title and description
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of tasks
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tasks:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Task'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Tasks
+      summary: Create a new task
+      description: Create a new task with title, description, priority, due date, and optional assignment.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTaskRequest'
+            examples:
+              standard_task:
+                summary: Standard task creation
+                value:
+                  title: "Implement user authentication"
+                  description: "Set up JWT-based authentication with login and registration"
+                  priority: "HIGH"
+                  dueDate: "2024-01-25T23:59:59.000Z"
+                  category: "Development"
+                  assignedToId: "cm3abc123def456"
+      responses:
+        '201':
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Task created successfully"
+                  task:
+                    $ref: '#/components/schemas/Task'
+        '400':
+          description: Bad request - validation errors
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /tasks/{id}:
+    get:
+      tags:
+        - Tasks
+      summary: Get task by ID
+      description: Retrieve a specific task by ID with all related data including comments.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Task details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  task:
+                    $ref: '#/components/schemas/TaskWithComments'
+        '404':
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    put:
+      tags:
+        - Tasks
+      summary: Update task
+      description: Update an existing task with new data.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTaskRequest'
+      responses:
+        '200':
+          description: Task updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Task updated successfully"
+                  task:
+                    $ref: '#/components/schemas/Task'
+        '404':
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    delete:
+      tags:
+        - Tasks
+      summary: Delete task
+      description: Delete a task by ID. This action is irreversible.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Task deleted successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Task deleted successfully"
+        '404':
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /tasks/{id}/comments:
+    post:
+      tags:
+        - Tasks
+      summary: Add comment to task
+      description: Add a new comment to a specific task.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Task ID
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - content
+              properties:
+                content:
+                  type: string
+                  description: Comment content
+                  example: "Making good progress on this task. JWT implementation is working well."
+      responses:
+        '201':
+          description: Comment created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Comment created successfully"
+                  comment:
+                    $ref: '#/components/schemas/Comment'
+        '404':
+          description: Task not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /users:
+    get:
+      tags:
+        - Users
+      summary: Get all users
+      description: Retrieve all users in the system (for task assignment purposes).
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  users:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+
+  /dashboard/stats:
+    get:
+      tags:
+        - Dashboard
+      summary: Get dashboard statistics
+      description: Retrieve dashboard statistics including task counts, distributions, and metrics.
+      responses:
+        '200':
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStats'
+
+  /activities:
+    get:
+      tags:
+        - Dashboard
+      summary: Get recent activities
+      description: Retrieve recent activities/audit log with optional limit.
+      parameters:
+        - name: limit
+          in: query
+          description: Number of activities to return
+          schema:
+            type: integer
+            default: 10
+            minimum: 1
+            maximum: 100
+      responses:
+        '200':
+          description: List of recent activities
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activities:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Activity'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token obtained from login endpoint
+
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - name
+        - email
+        - password
+      properties:
+        name:
+          type: string
+          description: User's full name
+          example: "John Doe"
+          minLength: 2
+          maxLength: 50
+        email:
+          type: string
+          format: email
+          description: User's email address
+          example: "john.doe@example.com"
+        password:
+          type: string
+          description: User's password (minimum 8 characters)
+          example: "SecurePass123!"
+          minLength: 8
+        role:
+          type: string
+          enum: [ADMIN, TEAM_LEAD, MEMBER]
+          description: User's role in the system
+          default: MEMBER
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          description: User's email address
+          example: "john.doe@example.com"
+        password:
+          type: string
+          description: User's password
+          example: "SecurePass123!"
+
+    AuthResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "Login successful"
+        token:
+          type: string
+          description: JWT token for authentication
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        user:
+          $ref: '#/components/schemas/User'
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique user identifier
+          example: "cm3abc123def456"
+        name:
+          type: string
+          description: User's full name
+          example: "John Doe"
+        email:
+          type: string
+          format: email
+          description: User's email address
+          example: "john.doe@example.com"
+        role:
+          type: string
+          enum: [ADMIN, TEAM_LEAD, MEMBER]
+          description: User's role in the system
+          example: "MEMBER"
+        createdAt:
+          type: string
+          format: date-time
+          description: Account creation timestamp
+          example: "2024-01-15T10:30:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+          example: "2024-01-15T10:30:00.000Z"
+
+    CreateTaskRequest:
+      type: object
+      required:
+        - title
+        - description
+        - priority
+        - dueDate
+      properties:
+        title:
+          type: string
+          description: Task title
+          example: "Implement user authentication"
+          maxLength: 100
+        description:
+          type: string
+          description: Task description
+          example: "Set up JWT-based authentication with login and registration"
+          maxLength: 1000
+        priority:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+          description: Task priority level
+          example: "HIGH"
+        dueDate:
+          type: string
+          format: date-time
+          description: Task due date
+          example: "2024-01-25T23:59:59.000Z"
+        category:
+          type: string
+          description: Task category or label
+          example: "Development"
+          maxLength: 50
+        assignedToId:
+          type: string
+          description: ID of user to assign task to
+          example: "cm3abc123def456"
+
+    UpdateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          description: Task title
+          example: "Implement user authentication - Updated"
+          maxLength: 100
+        description:
+          type: string
+          description: Task description
+          example: "Set up JWT-based authentication with login, registration, and password reset"
+          maxLength: 1000
+        status:
+          type: string
+          enum: [TODO, IN_PROGRESS, DONE]
+          description: Task status
+          example: "IN_PROGRESS"
+        priority:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+          description: Task priority level
+          example: "HIGH"
+        dueDate:
+          type: string
+          format: date-time
+          description: Task due date
+          example: "2024-01-30T23:59:59.000Z"
+        category:
+          type: string
+          description: Task category or label
+          example: "Development"
+          maxLength: 50
+        assignedToId:
+          type: string
+          description: ID of user to assign task to
+          example: "cm3abc123def456"
+
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique task identifier
+          example: "cm3task456"
+        title:
+          type: string
+          description: Task title
+          example: "Implement user authentication"
+        description:
+          type: string
+          description: Task description
+          example: "Set up JWT-based authentication with login and registration"
+        status:
+          type: string
+          enum: [TODO, IN_PROGRESS, DONE]
+          description: Current task status
+          example: "IN_PROGRESS"
+        priority:
+          type: string
+          enum: [LOW, MEDIUM, HIGH]
+          description: Task priority level
+          example: "HIGH"
+        dueDate:
+          type: string
+          format: date-time
+          description: Task due date
+          example: "2024-01-25T23:59:59.000Z"
+        category:
+          type: string
+          nullable: true
+          description: Task category or label
+          example: "Development"
+        attachments:
+          type: string
+          nullable: true
+          description: JSON string of file attachments
+          example: null
+        createdAt:
+          type: string
+          format: date-time
+          description: Task creation timestamp
+          example: "2024-01-15T12:00:00.000Z"
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+          example: "2024-01-15T14:00:00.000Z"
+        createdById:
+          type: string
+          description: ID of user who created the task
+          example: "cm3abc123def456"
+        assignedToId:
+          type: string
+          nullable: true
+          description: ID of user assigned to the task
+          example: "cm3abc123def456"
+        assignedTo:
+          allOf:
+            - $ref: '#/components/schemas/User'
+          nullable: true
+          description: User assigned to the task
+        createdBy:
+          $ref: '#/components/schemas/User'
+          description: User who created the task
+
+    TaskWithComments:
+      allOf:
+        - $ref: '#/components/schemas/Task'
+        - type: object
+          properties:
+            comments:
+              type: array
+              items:
+                $ref: '#/components/schemas/Comment'
+              description: Comments on the task
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique comment identifier
+          example: "cm3comment456"
+        content:
+          type: string
+          description: Comment content
+          example: "Making good progress on this task. JWT implementation is working well."
+        createdAt:
+          type: string
+          format: date-time
+          description: Comment creation timestamp
+          example: "2024-01-15T15:00:00.000Z"
+        taskId:
+          type: string
+          description: ID of the task this comment belongs to
+          example: "cm3task456"
+        userId:
+          type: string
+          description: ID of user who created the comment
+          example: "cm3abc123def456"
+        user:
+          $ref: '#/components/schemas/User'
+          description: User who created the comment
+
+    Activity:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique activity identifier
+          example: "cm3activity123"
+        action:
+          type: string
+          enum: [CREATED, UPDATED, DELETED, COMPLETED, ASSIGNED, COMMENTED]
+          description: Type of action performed
+          example: "CREATED"
+        entity:
+          type: string
+          enum: [TASK, COMMENT, USER]
+          description: Type of entity the action was performed on
+          example: "TASK"
+        entityId:
+          type: string
+          description: ID of the entity the action was performed on
+          example: "cm3task456"
+        details:
+          type: string
+          description: Human-readable description of the activity
+          example: "Created task: Implement user authentication"
+        createdAt:
+          type: string
+          format: date-time
+          description: Activity timestamp
+          example: "2024-01-15T12:00:00.000Z"
+        userId:
+          type: string
+          description: ID of user who performed the action
+          example: "cm3abc123def456"
+        user:
+          $ref: '#/components/schemas/User'
+          description: User who performed the action
+
+    DashboardStats:
+      type: object
+      properties:
+        totalTasks:
+          type: integer
+          description: Total number of tasks
+          example: 15
+        completedTasks:
+          type: integer
+          description: Number of completed tasks
+          example: 8
+        pendingTasks:
+          type: integer
+          description: Number of pending tasks
+          example: 7
+        overdueTasks:
+          type: integer
+          description: Number of overdue tasks
+          example: 2
+        tasksThisWeek:
+          type: integer
+          description: Number of tasks created this week
+          example: 5
+        tasksByPriority:
+          type: object
+          properties:
+            LOW:
+              type: integer
+              example: 4
+            MEDIUM:
+              type: integer
+              example: 8
+            HIGH:
+              type: integer
+              example: 3
+          description: Task count by priority level
+        tasksByStatus:
+          type: object
+          properties:
+            TODO:
+              type: integer
+              example: 5
+            IN_PROGRESS:
+              type: integer
+              example: 2
+            DONE:
+              type: integer
+              example: 8
+          description: Task count by status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+          description: Error message describing what went wrong
+          example: "Invalid credentials"
+
+tags:
+  - name: Authentication
+    description: User authentication and profile management
+  - name: Tasks
+    description: Task management and CRUD operations
+  - name: Users
+    description: User management and information retrieval
+  - name: Dashboard
+    description: Dashboard statistics and activity tracking

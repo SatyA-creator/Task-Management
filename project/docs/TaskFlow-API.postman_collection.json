@@ -1,0 +1,1000 @@
+{
+  "info": {
+    "name": "TaskFlow API Collection",
+    "description": "Complete API collection for TaskFlow - Task Management & Team Collaboration Platform",
+    "version": "1.0.0",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "api_url",
+      "value": "{{base_url}}/api",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "task_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('auth_token', response.token);",
+                  "    pm.environment.set('user_id', response.user.id);",
+                  "    pm.test('Registration successful', function () {",
+                  "        pm.expect(response.message).to.include('created successfully');",
+                  "        pm.expect(response.token).to.be.a('string');",
+                  "        pm.expect(response.user).to.have.property('id');",
+                  "    });",
+                  "} else {",
+                  "    pm.test('Registration failed', function () {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([400, 409, 500]);",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"MEMBER\"\n}"
+            },
+            "url": {
+              "raw": "{{api_url}}/auth/register",
+              "host": ["{{api_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user account with name, email, password, and optional role."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"MEMBER\"\n}"
+                },
+                "url": {
+                  "raw": "{{api_url}}/auth/register",
+                  "host": ["{{api_url}}"],
+                  "path": ["auth", "register"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"User created successfully\",\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"user\": {\n    \"id\": \"cm3abc123def456\",\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"role\": \"MEMBER\",\n    \"createdAt\": \"2024-01-15T10:30:00.000Z\",\n    \"updatedAt\": \"2024-01-15T10:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('auth_token', response.token);",
+                  "    pm.environment.set('user_id', response.user.id);",
+                  "    pm.test('Login successful', function () {",
+                  "        pm.expect(response.message).to.include('successful');",
+                  "        pm.expect(response.token).to.be.a('string');",
+                  "        pm.expect(response.user).to.have.property('id');",
+                  "    });",
+                  "} else {",
+                  "    pm.test('Login failed', function () {",
+                  "        pm.expect(pm.response.code).to.be.oneOf([400, 401, 500]);",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+            },
+            "url": {
+              "raw": "{{api_url}}/auth/login",
+              "host": ["{{api_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with email and password to receive JWT token."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"john.doe@example.com\",\n  \"password\": \"SecurePass123!\"\n}"
+                },
+                "url": {
+                  "raw": "{{api_url}}/auth/login",
+                  "host": ["{{api_url}}"],
+                  "path": ["auth", "login"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Login successful\",\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"user\": {\n    \"id\": \"cm3abc123def456\",\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"role\": \"MEMBER\",\n    \"createdAt\": \"2024-01-15T10:30:00.000Z\",\n    \"updatedAt\": \"2024-01-15T10:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Current User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has user data', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('user');",
+                  "    pm.expect(response.user).to.have.property('id');",
+                  "    pm.expect(response.user).to.have.property('name');",
+                  "    pm.expect(response.user).to.have.property('email');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/auth/me",
+              "host": ["{{api_url}}"],
+              "path": ["auth", "me"]
+            },
+            "description": "Get current authenticated user information."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{api_url}}/auth/me",
+                  "host": ["{{api_url}}"],
+                  "path": ["auth", "me"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"user\": {\n    \"id\": \"cm3abc123def456\",\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"role\": \"MEMBER\",\n    \"createdAt\": \"2024-01-15T10:30:00.000Z\",\n    \"updatedAt\": \"2024-01-15T10:30:00.000Z\"\n  }\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Authentication endpoints for user registration, login, and profile management."
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "Get All Tasks",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has tasks array', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('tasks');",
+                  "    pm.expect(response.tasks).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/tasks?status=all&priority=all&search=",
+              "host": ["{{api_url}}"],
+              "path": ["tasks"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "all",
+                  "description": "Filter by status: TODO, IN_PROGRESS, DONE, or all"
+                },
+                {
+                  "key": "priority",
+                  "value": "all",
+                  "description": "Filter by priority: LOW, MEDIUM, HIGH, or all"
+                },
+                {
+                  "key": "assignedTo",
+                  "value": "",
+                  "description": "Filter by assigned user ID",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "",
+                  "description": "Search in title and description"
+                }
+              ]
+            },
+            "description": "Get all tasks with optional filtering by status, priority, assignee, and search."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{api_url}}/tasks",
+                  "host": ["{{api_url}}"],
+                  "path": ["tasks"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"tasks\": [\n    {\n      \"id\": \"cm3task123\",\n      \"title\": \"Complete project documentation\",\n      \"description\": \"Write comprehensive API documentation\",\n      \"status\": \"IN_PROGRESS\",\n      \"priority\": \"HIGH\",\n      \"dueDate\": \"2024-01-20T00:00:00.000Z\",\n      \"category\": \"Documentation\",\n      \"attachments\": null,\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\",\n      \"updatedAt\": \"2024-01-15T11:00:00.000Z\",\n      \"assignedTo\": {\n        \"id\": \"cm3abc123def456\",\n        \"name\": \"John Doe\",\n        \"email\": \"john.doe@example.com\"\n      },\n      \"createdBy\": {\n        \"id\": \"cm3abc123def456\",\n        \"name\": \"John Doe\",\n        \"email\": \"john.doe@example.com\"\n      },\n      \"comments\": []\n    }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const response = pm.response.json();",
+                  "    pm.environment.set('task_id', response.task.id);",
+                  "    pm.test('Task created successfully', function () {",
+                  "        pm.expect(response.message).to.include('created successfully');",
+                  "        pm.expect(response.task).to.have.property('id');",
+                  "        pm.expect(response.task.title).to.be.a('string');",
+                  "    });",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Implement user authentication\",\n  \"description\": \"Set up JWT-based authentication with login and registration\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2024-01-25T23:59:59.000Z\",\n  \"category\": \"Development\",\n  \"assignedToId\": \"{{user_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{api_url}}/tasks",
+              "host": ["{{api_url}}"],
+              "path": ["tasks"]
+            },
+            "description": "Create a new task with title, description, priority, due date, and optional assignment."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Implement user authentication\",\n  \"description\": \"Set up JWT-based authentication with login and registration\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2024-01-25T23:59:59.000Z\",\n  \"category\": \"Development\",\n  \"assignedToId\": \"{{user_id}}\"\n}"
+                },
+                "url": {
+                  "raw": "{{api_url}}/tasks",
+                  "host": ["{{api_url}}"],
+                  "path": ["tasks"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Task created successfully\",\n  \"task\": {\n    \"id\": \"cm3task456\",\n    \"title\": \"Implement user authentication\",\n    \"description\": \"Set up JWT-based authentication with login and registration\",\n    \"status\": \"TODO\",\n    \"priority\": \"HIGH\",\n    \"dueDate\": \"2024-01-25T23:59:59.000Z\",\n    \"category\": \"Development\",\n    \"attachments\": null,\n    \"createdAt\": \"2024-01-15T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-15T12:00:00.000Z\",\n    \"createdById\": \"cm3abc123def456\",\n    \"assignedToId\": \"cm3abc123def456\",\n    \"assignedTo\": {\n      \"id\": \"cm3abc123def456\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\"\n    },\n    \"createdBy\": {\n      \"id\": \"cm3abc123def456\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Task by ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has task data', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('task');",
+                  "    pm.expect(response.task).to.have.property('id');",
+                  "    pm.expect(response.task).to.have.property('title');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/tasks/{{task_id}}",
+              "host": ["{{api_url}}"],
+              "path": ["tasks", "{{task_id}}"]
+            },
+            "description": "Get a specific task by ID with all related data including comments."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{api_url}}/tasks/{{task_id}}",
+                  "host": ["{{api_url}}"],
+                  "path": ["tasks", "{{task_id}}"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"task\": {\n    \"id\": \"cm3task456\",\n    \"title\": \"Implement user authentication\",\n    \"description\": \"Set up JWT-based authentication with login and registration\",\n    \"status\": \"TODO\",\n    \"priority\": \"HIGH\",\n    \"dueDate\": \"2024-01-25T23:59:59.000Z\",\n    \"category\": \"Development\",\n    \"attachments\": null,\n    \"createdAt\": \"2024-01-15T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-15T12:00:00.000Z\",\n    \"assignedTo\": {\n      \"id\": \"cm3abc123def456\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\"\n    },\n    \"createdBy\": {\n      \"id\": \"cm3abc123def456\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\"\n    },\n    \"comments\": [\n      {\n        \"id\": \"cm3comment123\",\n        \"content\": \"Started working on this task\",\n        \"createdAt\": \"2024-01-15T13:00:00.000Z\",\n        \"user\": {\n          \"id\": \"cm3abc123def456\",\n          \"name\": \"John Doe\",\n          \"email\": \"john.doe@example.com\"\n        }\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Task updated successfully', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('updated successfully');",
+                  "    pm.expect(response.task).to.have.property('id');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Implement user authentication - Updated\",\n  \"description\": \"Set up JWT-based authentication with login, registration, and password reset\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2024-01-30T23:59:59.000Z\",\n  \"category\": \"Development\"\n}"
+            },
+            "url": {
+              "raw": "{{api_url}}/tasks/{{task_id}}",
+              "host": ["{{api_url}}"],
+              "path": ["tasks", "{{task_id}}"]
+            },
+            "description": "Update an existing task with new data."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"Implement user authentication - Updated\",\n  \"description\": \"Set up JWT-based authentication with login, registration, and password reset\",\n  \"status\": \"IN_PROGRESS\",\n  \"priority\": \"HIGH\",\n  \"dueDate\": \"2024-01-30T23:59:59.000Z\",\n  \"category\": \"Development\"\n}"
+                },
+                "url": {
+                  "raw": "{{api_url}}/tasks/{{task_id}}",
+                  "host": ["{{api_url}}"],
+                  "path": ["tasks", "{{task_id}}"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Task updated successfully\",\n  \"task\": {\n    \"id\": \"cm3task456\",\n    \"title\": \"Implement user authentication - Updated\",\n    \"description\": \"Set up JWT-based authentication with login, registration, and password reset\",\n    \"status\": \"IN_PROGRESS\",\n    \"priority\": \"HIGH\",\n    \"dueDate\": \"2024-01-30T23:59:59.000Z\",\n    \"category\": \"Development\",\n    \"attachments\": null,\n    \"createdAt\": \"2024-01-15T12:00:00.000Z\",\n    \"updatedAt\": \"2024-01-15T14:00:00.000Z\",\n    \"assignedTo\": {\n      \"id\": \"cm3abc123def456\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\"\n    },\n    \"createdBy\": {\n      \"id\": \"cm3abc123def456\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete Task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Task deleted successfully', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('deleted successfully');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/tasks/{{task_id}}",
+              "host": ["{{api_url}}"],
+              "path": ["tasks", "{{task_id}}"]
+            },
+            "description": "Delete a task by ID."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{api_url}}/tasks/{{task_id}}",
+                  "host": ["{{api_url}}"],
+                  "path": ["tasks", "{{task_id}}"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Task deleted successfully\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add Comment to Task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "pm.test('Comment created successfully', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response.message).to.include('created successfully');",
+                  "    pm.expect(response.comment).to.have.property('id');",
+                  "    pm.expect(response.comment.content).to.be.a('string');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"content\": \"Making good progress on the authentication implementation. JWT tokens are working correctly.\"\n}"
+            },
+            "url": {
+              "raw": "{{api_url}}/tasks/{{task_id}}/comments",
+              "host": ["{{api_url}}"],
+              "path": ["tasks", "{{task_id}}", "comments"]
+            },
+            "description": "Add a comment to a specific task."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"content\": \"Making good progress on the authentication implementation. JWT tokens are working correctly.\"\n}"
+                },
+                "url": {
+                  "raw": "{{api_url}}/tasks/{{task_id}}/comments",
+                  "host": ["{{api_url}}"],
+                  "path": ["tasks", "{{task_id}}", "comments"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Comment created successfully\",\n  \"comment\": {\n    \"id\": \"cm3comment456\",\n    \"content\": \"Making good progress on the authentication implementation. JWT tokens are working correctly.\",\n    \"createdAt\": \"2024-01-15T15:00:00.000Z\",\n    \"taskId\": \"cm3task456\",\n    \"userId\": \"cm3abc123def456\",\n    \"user\": {\n      \"id\": \"cm3abc123def456\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\"\n    }\n  }\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Task management endpoints for CRUD operations and commenting."
+    },
+    {
+      "name": "Users",
+      "item": [
+        {
+          "name": "Get All Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has users array', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('users');",
+                  "    pm.expect(response.users).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/users",
+              "host": ["{{api_url}}"],
+              "path": ["users"]
+            },
+            "description": "Get all users in the system (for task assignment purposes)."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{api_url}}/users",
+                  "host": ["{{api_url}}"],
+                  "path": ["users"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"users\": [\n    {\n      \"id\": \"cm3abc123def456\",\n      \"name\": \"John Doe\",\n      \"email\": \"john.doe@example.com\",\n      \"role\": \"MEMBER\",\n      \"createdAt\": \"2024-01-15T10:30:00.000Z\",\n      \"updatedAt\": \"2024-01-15T10:30:00.000Z\"\n    },\n    {\n      \"id\": \"cm3def789ghi012\",\n      \"name\": \"Jane Smith\",\n      \"email\": \"jane.smith@example.com\",\n      \"role\": \"TEAM_LEAD\",\n      \"createdAt\": \"2024-01-14T09:15:00.000Z\",\n      \"updatedAt\": \"2024-01-14T09:15:00.000Z\"\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ],
+      "description": "User management endpoints for retrieving user information."
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has stats data', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('totalTasks');",
+                  "    pm.expect(response).to.have.property('completedTasks');",
+                  "    pm.expect(response).to.have.property('pendingTasks');",
+                  "    pm.expect(response).to.have.property('tasksByPriority');",
+                  "    pm.expect(response).to.have.property('tasksByStatus');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/dashboard/stats",
+              "host": ["{{api_url}}"],
+              "path": ["dashboard", "stats"]
+            },
+            "description": "Get dashboard statistics including task counts and distributions."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{api_url}}/dashboard/stats",
+                  "host": ["{{api_url}}"],
+                  "path": ["dashboard", "stats"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"totalTasks\": 15,\n  \"completedTasks\": 8,\n  \"pendingTasks\": 7,\n  \"overdueTasks\": 2,\n  \"tasksThisWeek\": 5,\n  \"tasksByPriority\": {\n    \"LOW\": 4,\n    \"MEDIUM\": 8,\n    \"HIGH\": 3\n  },\n  \"tasksByStatus\": {\n    \"TODO\": 5,\n    \"IN_PROGRESS\": 2,\n    \"DONE\": 8\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Activities",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Response has activities array', function () {",
+                  "    const response = pm.response.json();",
+                  "    pm.expect(response).to.have.property('activities');",
+                  "    pm.expect(response.activities).to.be.an('array');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{api_url}}/activities?limit=10",
+              "host": ["{{api_url}}"],
+              "path": ["activities"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Number of activities to return (default: 10)"
+                }
+              ]
+            },
+            "description": "Get recent activities/audit log with optional limit."
+          },
+          "response": [
+            {
+              "name": "Success Response",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{auth_token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": {
+                  "raw": "{{api_url}}/activities?limit=10",
+                  "host": ["{{api_url}}"],
+                  "path": ["activities"],
+                  "query": [
+                    {
+                      "key": "limit",
+                      "value": "10",
+                      "description": "Number of activities to return (default: 10)"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"activities\": [\n    {\n      \"id\": \"cm3activity123\",\n      \"action\": \"CREATED\",\n      \"entity\": \"TASK\",\n      \"entityId\": \"cm3task456\",\n      \"details\": \"Created task: Implement user authentication\",\n      \"createdAt\": \"2024-01-15T12:00:00.000Z\",\n      \"user\": {\n        \"id\": \"cm3abc123def456\",\n        \"name\": \"John Doe\",\n        \"email\": \"john.doe@example.com\"\n      }\n    },\n    {\n      \"id\": \"cm3activity124\",\n      \"action\": \"UPDATED\",\n      \"entity\": \"TASK\",\n      \"entityId\": \"cm3task456\",\n      \"details\": \"Updated task: Implement user authentication\",\n      \"createdAt\": \"2024-01-15T14:00:00.000Z\",\n      \"user\": {\n        \"id\": \"cm3abc123def456\",\n        \"name\": \"John Doe\",\n        \"email\": \"john.doe@example.com\"\n      }\n    }\n  ]\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Dashboard endpoints for statistics and activity tracking."
+    }
+  ]
+}
